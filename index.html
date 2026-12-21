@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strong Password Generator — offline, by Cyberjay</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1220;color:#e8eef7;margin:0;display:grid;place-items:center;min-height:100vh}
+main{max-width:560px;width:92%;background:#121c30;border:1px solid #26365a;border-radius:16px;padding:28px}
+h1{font-size:1.4rem;margin:0 0 4px}.sub{color:#9db2d0;font-size:.92rem}
+#out{font-family:ui-monospace,monospace;font-size:1.05rem;word-break:break-all;background:#0b1220;
+border:1px solid #26365a;border-radius:10px;padding:14px;min-height:1.4em;margin:18px 0 8px}
+.meter{height:10px;background:#26365a;border-radius:99px;overflow:hidden}
+#bar{height:100%;width:0;background:#e5534b;transition:width .2s}
+label{display:block;margin:14px 0 6px;color:#c6d4ea}input[type=range]{width:100%}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+button{background:#2f6fed;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;cursor:pointer}
+button.ghost{background:#26365a}.note{color:#9db2d0;font-size:.85rem;margin-top:16px;line-height:1.5}
+</style></head><body><main>
+<h1>Strong Password Generator</h1>
+<p class="sub">Generated locally with <code>crypto.getRandomValues</code>. Nothing is stored or transmitted — this page works offline.</p>
+<div id="out" aria-live="polite"></div>
+<div class="meter"><div id="bar"></div></div>
+<p id="entropy" class="sub"></p>
+<label>Length: <span id="lenVal">20</span> <input id="len" type="range" min="8" max="64" value="20"></label>
+<div class="row">
+<label><input id="digits" type="checkbox" checked> Digits</label>
+<label><input id="symbols" type="checkbox" checked> Symbols</label>
+<label><input id="ambig" type="checkbox"> Exclude ambiguous (Il1O0)</label>
+</div>
+<div class="row"><button id="gen">Generate</button><button id="copy" class="ghost">Copy</button></div>
+<p class="note">Entropy is an upper-bound estimate (length × log₂ pool size). Use a unique
+password per account and store it in a password manager — not in this page, which keeps nothing.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+function pools(){
+  let p=["abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  if($("digits").checked)p.push("0123456789");
+  if($("symbols").checked)p.push("!@#$%^&*()-_=+[]{};:,.?");
+  if($("ambig").checked)p=p.map(s=>s.replace(/[Il1O0]/g,""));
+  return p.filter(Boolean);
+}
+// Unbiased pick via rejection sampling on crypto.getRandomValues.
+function pick(str){
+  const limit=Math.floor(256/str.length)*str.length, buf=new Uint8Array(1);
+  do{crypto.getRandomValues(buf);}while(buf[0]>=limit);
+  return str[buf[0]%str.length];
+}
+function generate(){
+  const len=+$("len").value, ps=pools(), all=ps.join("");
+  let chars=ps.map(pick);                       // guarantee each class
+  while(chars.length<len)chars.push(pick(all));
+  for(let i=chars.length-1;i>0;i--){            // Fisher-Yates with crypto RNG
+    const j=pickIndex(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];
+  }
+  $("out").textContent=chars.join("");
+  const bits=len*Math.log2(all.length);
+  $("entropy").textContent=`~${bits.toFixed(1)} bits of entropy (pool ${all.length}) — `+
+    (bits<50?"weak":bits<80?"fair":bits<110?"strong":"excellent");
+  $("bar").style.width=Math.min(100,bits/1.4)+"%";
+  $("bar").style.background=bits<50?"#e5534b":bits<80?"#d29922":"#3fb950";
+}
+function pickIndex(n){
+  const limit=Math.floor(256/n)*n, buf=new Uint8Array(1);
+  do{crypto.getRandomValues(buf);}while(buf[0]>=limit);
+  return buf[0]%n;
+}
+$("len").oninput=()=>{$("lenVal").textContent=$("len").value;generate();};
+document.querySelectorAll("input[type=checkbox]").forEach(c=>c.onchange=generate);
+$("gen").onclick=generate;
+$("copy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("out").textContent);
+generate();
+</script></body></html>
