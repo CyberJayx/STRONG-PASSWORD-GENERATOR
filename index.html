@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Strong Password Generator — offline, by Cyberjay</title>
+<title>Strong Password Generator, offline, by Cyberjay</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#0b1220;color:#e8eef7;margin:0;display:grid;place-items:center;min-height:100vh}
 main{max-width:560px;width:92%;background:#121c30;border:1px solid #26365a;border-radius:16px;padding:28px}
@@ -16,7 +16,7 @@ button{background:#2f6fed;color:#fff;border:0;border-radius:10px;padding:11px 18
 button.ghost{background:#26365a}.note{color:#9db2d0;font-size:.85rem;margin-top:16px;line-height:1.5}
 </style></head><body><main>
 <h1>Strong Password Generator</h1>
-<p class="sub">Generated locally with <code>crypto.getRandomValues</code>. Nothing is stored or transmitted — this page works offline.</p>
+<p class="sub">Generated locally with <code>crypto.getRandomValues</code>. Nothing is stored or transmitted, this page works offline.</p>
 <div id="out" aria-live="polite"></div>
 <div class="meter"><div id="bar"></div></div>
 <p id="entropy" class="sub"></p>
@@ -28,7 +28,7 @@ button.ghost{background:#26365a}.note{color:#9db2d0;font-size:.85rem;margin-top:
 </div>
 <div class="row"><button id="gen">Generate</button><button id="copy" class="ghost">Copy</button></div>
 <p class="note">Entropy is an upper-bound estimate (length × log₂ pool size). Use a unique
-password per account and store it in a password manager — not in this page, which keeps nothing.</p>
+password per account and store it in a password manager, not in this page, which keeps nothing.</p>
 </main><script>
 const $=id=>document.getElementById(id);
 function pools(){
@@ -53,7 +53,7 @@ function generate(){
   }
   $("out").textContent=chars.join("");
   const bits=len*Math.log2(all.length);
-  $("entropy").textContent=`~${bits.toFixed(1)} bits of entropy (pool ${all.length}) — `+
+  $("entropy").textContent=`~${bits.toFixed(1)} bits of entropy (pool ${all.length}), `+
     (bits<50?"weak":bits<80?"fair":bits<110?"strong":"excellent");
   $("bar").style.width=Math.min(100,bits/1.4)+"%";
   $("bar").style.background=bits<50?"#e5534b":bits<80?"#d29922":"#3fb950";
